@@ -1,18 +1,20 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Aperture } from "lucide-react";
 import { FaXTwitter, FaFacebookF, FaInstagram, FaYoutube } from "react-icons/fa6";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { handleAnchorClick } from "@/lib/scroll";
 
 const quickLinks = [
     { href: "/", label: "Home" },
     { href: "/studios", label: "Explore Studios" },
-    { href: "/how-it-works", label: "How It Works" },
-    { href: "/about", label: "About Us" },
+    { href: "/#how-it-works", label: "How It Works" },
+    { href: "/#about", label: "About Us" },
 ];
 
 const categories = [
@@ -31,7 +33,11 @@ const socials = [
 ];
 
 export default function Footer() {
+    const pathname = usePathname();
     const [email, setEmail] = useState("");
+   
+
+    
 
     const handleSubscribe = (e: React.FormEvent) => {
         e.preventDefault();
@@ -83,7 +89,11 @@ export default function Footer() {
                     <ul className="space-y-2 text-sm text-muted-foreground">
                         {quickLinks.map((link) => (
                             <li key={link.href}>
-                                <Link href={link.href} className="hover:text-primary">
+                                <Link
+                                    href={link.href}
+                                    onClick={(e) => handleAnchorClick(e, link.href, pathname)}
+                                    className="hover:text-primary"
+                                >
                                     {link.label}
                                 </Link>
                             </li>
@@ -129,7 +139,7 @@ export default function Footer() {
             {/* Bottom bar */}
             <div className="border-t">
                 <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-4 text-xs text-muted-foreground sm:flex-row">
-                    <p>© {new Date().getFullYear()} StudioSpace. All rights reserved.</p>
+                    <p>© 2026 StudioSpace. All rights reserved.</p>
                     <p>
                         By using StudioSpace you agree to our Terms of Service and Privacy
                         Policy.

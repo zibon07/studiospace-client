@@ -25,7 +25,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
 
 
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning  data-scroll-behavior="smooth">
       <body>
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
           <Navbar />

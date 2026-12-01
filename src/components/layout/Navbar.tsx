@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
@@ -16,12 +16,13 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { handleAnchorClick } from "@/lib/scroll";
 
 const navLinks = [
     { href: "/", label: "Home" },
     { href: "/studios", label: "Explore Studios" },
-    { href: "/how-it-works", label: "How It Works" },
-    { href: "/about", label: "About Us" },
+    { href: "/#how-it-works", label: "How It Works" },
+    { href: "/#about", label: "About Us" },
 ];
 
 const userLinks = [
@@ -37,13 +38,35 @@ export default function Navbar() {
     const pathname = usePathname();
     const { resolvedTheme, setTheme } = useTheme();
     const [open, setOpen] = useState(false);
+    const [section, setSection] = useState("");
+
+    useEffect(() => {
+        if (pathname !== "/") return;
+        const observer = new IntersectionObserver(
+            (entries) => {
+                entries.forEach((e) => {
+                    if (e.isIntersecting) setSection(e.target.id);
+                    else setSection((cur) => (cur === e.target.id ? "" : cur));
+                });
+            },
+            { rootMargin: "-40% 0px -55% 0px" }
+        );
+        ["how-it-works", "about"].forEach((id) => {
+            const el = document.getElementById(id);
+            if (el) observer.observe(el);
+        });
+        return () => observer.disconnect();
+    }, [pathname]);
 
     // TEMPORARY: replaced by the real session in the auth step.
     const [user] = useState<User | null>(null);
 
-    const isActive = (href: string) =>
-        href === "/" ? pathname === "/" : pathname.startsWith(href);
-
+    const isActive = (href: string) => {
+        if (href.startsWith("/#"))
+            return pathname === "/" && section === href.slice(2);
+        if (href === "/") return pathname === "/" && section === "";
+        return pathname.startsWith(href);
+    };
     const linkClass = (href: string) =>
         `rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${isActive(href)
             ? "bg-primary/15 text-primary"
@@ -68,7 +91,12 @@ export default function Navbar() {
                     {/* Desktop links */}
                     <nav className="hidden items-center gap-1 md:flex">
                         {navLinks.map((link) => (
-                            <Link key={link.href} href={link.href} className={linkClass(link.href)}>
+                            <Link
+                                key={link.href}
+                                href={link.href}
+                                onClick={(e) => handleAnchorClick(e, link.href, pathname)}
+                                className={linkClass(link.href)}
+                            >
                                 {link.label}
                             </Link>
                         ))}
@@ -152,7 +180,10 @@ export default function Navbar() {
                             <Link
                                 key={link.href}
                                 href={link.href}
-                                onClick={() => setOpen(false)}
+                                onClick={(e) => {
+                                    handleAnchorClick(e, link.href, pathname);
+                                    setOpen(false);
+                                }}
                                 className={`block ${linkClass(link.href)}`}
                             >
                                 {link.label}

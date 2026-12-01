@@ -26,7 +26,7 @@ const steps = [
 
 export default function HowItWorks() {
     return (
-        <section className="bg-muted/40 py-16">
+        <section id="how-it-works" className="scroll-mt-20 bg-muted/40 py-16">
             <div className="mx-auto max-w-7xl px-4">
                 <SectionHeading
                     title="How Booking Works"
