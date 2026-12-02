@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
 import { Aperture, Menu, X, Sun, Moon } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -17,6 +16,9 @@ import {
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { handleAnchorClick } from "@/lib/scroll";
+import { usePathname, useRouter } from "next/navigation";
+import { toast } from "sonner";
+import { authClient } from "@/lib/auth-client";
 
 const navLinks = [
     { href: "/", label: "Home" },
@@ -32,7 +34,7 @@ const userLinks = [
     { href: "/my-bookings", label: "My Bookings" },
 ];
 
-type User = { name: string; email: string; image?: string };
+
 
 export default function Navbar() {
     const pathname = usePathname();
@@ -59,7 +61,15 @@ export default function Navbar() {
     }, [pathname]);
 
     // TEMPORARY: replaced by the real session in the auth step.
-    const [user] = useState<User | null>(null);
+    const router = useRouter();
+    const { data: session, isPending } = authClient.useSession();
+    const user = session?.user ?? null;
+
+    const handleLogout = async () => {
+        await authClient.signOut();
+        toast.success("Logged out successfully");
+        router.push("/");
+    };
 
     const isActive = (href: string) => {
         if (href.startsWith("/#"))
@@ -115,7 +125,9 @@ export default function Navbar() {
                             <Moon className="hidden h-5 w-5 dark:block" />
                         </Button>
 
-                        {user ? (
+                        {isPending ? (
+                            <div className="h-9 w-9 animate-pulse rounded-full bg-muted" />
+                        ) : user ? (
                             <DropdownMenu>
                                 <DropdownMenuTrigger className="rounded-full outline-none ring-2 ring-primary/40 transition hover:ring-primary">
                                     <Avatar>
@@ -139,9 +151,7 @@ export default function Navbar() {
                                         </DropdownMenuItem>
                                     ))}
                                     <DropdownMenuSeparator />
-                                    <DropdownMenuItem onClick={() => console.log("logout")}>
-                                        Logout
-                                    </DropdownMenuItem>
+                                    <DropdownMenuItem onClick={handleLogout}>Logout</DropdownMenuItem>
                                 </DropdownMenuContent>
                             </DropdownMenu>
                         ) : (
