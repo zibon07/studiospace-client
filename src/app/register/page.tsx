@@ -16,6 +16,7 @@ import {
     CardHeader,
     CardTitle,
 } from "@/components/ui/card";
+import GoogleButton from "@/components/auth/GoogleButton";
 
 function validatePassword(password: string) {
     if (password.length < 6) return "Password must be at least 6 characters";
@@ -100,7 +101,12 @@ export default function RegisterPage() {
                             Register
                         </Button>
                     </form>
-
+                    <div className="my-6 flex items-center gap-3 text-xs text-muted-foreground">
+                        <div className="h-px flex-1 bg-border" />
+                        OR
+                        <div className="h-px flex-1 bg-border" />
+                    </div>
+                    <GoogleButton />
                     <p className="mt-6 text-center text-sm text-muted-foreground">
                         Already have an account?{" "}
                         <Link href="/login" className="font-medium text-primary hover:underline">

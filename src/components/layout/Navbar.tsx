@@ -131,7 +131,7 @@ export default function Navbar() {
                             <DropdownMenu>
                                 <DropdownMenuTrigger className="rounded-full outline-none ring-2 ring-primary/40 transition hover:ring-primary">
                                     <Avatar>
-                                        <AvatarImage src={user.image} alt={user.name} />
+                                        <AvatarImage src={user.image ?? undefined} alt={user.name} />
                                         <AvatarFallback className="bg-primary/15 text-primary">
                                             {user.name[0]}
                                         </AvatarFallback>
