@@ -13,6 +13,8 @@ export type Studio = {
   ownerName: string;
   ownerEmail: string;
   createdAt: string;
+   gallery?: string[];
+  reviews?: Review[];
 };
 
 export type Booking = {
@@ -25,4 +27,12 @@ export type Booking = {
   endTime: string;
   totalPrice: number;
   status: "Pending" | "Confirmed" | "Completed" | "Cancelled";
+};
+
+
+export type Review = {
+  name: string;
+  rating: number;
+  comment: string;
+  createdAt: string;
 };
