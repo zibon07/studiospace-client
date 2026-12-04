@@ -5,6 +5,7 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
+import { Suspense } from "react";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -25,12 +26,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
 
 
-    <html lang="en" suppressHydrationWarning  data-scroll-behavior="smooth">
-      <body>
+    <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth">
+      <body className="flex min-h-screen flex-col">
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
-          <Navbar />
-          {children}
-          <Footer />
+          <Suspense fallback={<div className="h-[67px] border-b" />}>
+            <Navbar />
+          </Suspense>
+          <main className="flex-1">{children}</main>
+          <Suspense fallback={<div className="min-h-64 border-t bg-muted/40" />}>
+            <Footer />
+          </Suspense>
           <Toaster richColors position="top-right" />
         </ThemeProvider>
       </body>

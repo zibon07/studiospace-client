@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useParams, usePathname, useRouter } from "next/navigation";
@@ -12,6 +12,7 @@ import { authClient } from "@/lib/auth-client";
 import { api } from "@/lib/api";
 import type { Studio } from "@/types";
 import PageLoader from "@/components/shared/PageLoader";
+import BookingModal from "@/components/bookings/BookingModal";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
@@ -47,7 +48,7 @@ function Message({ title, text }: { title: string; text: string }) {
     );
 }
 
-export default function StudioDetailsPage() {
+function StudioDetails() {
     const { id } = useParams<{ id: string }>();
     const router = useRouter();
     const pathname = usePathname();
@@ -55,6 +56,7 @@ export default function StudioDetailsPage() {
 
     const [studio, setStudio] = useState<Studio | null>(null);
     const [error, setError] = useState("");
+    const [bookingOpen, setBookingOpen] = useState(false);
 
     useEffect(() => {
         api<Studio>(`/api/studios/${id}`)
@@ -74,8 +76,10 @@ export default function StudioDetailsPage() {
             router.push(`/login?redirect=${encodeURIComponent(pathname)}`);
             return;
         }
-        toast.info("The booking form arrives in the next step");
+        setBookingOpen(true);
     };
+
+    const isOwner = session?.user.email === studio.ownerEmail;
 
     return (
         <div className="mx-auto max-w-7xl px-4 py-10">
@@ -151,7 +155,9 @@ export default function StudioDetailsPage() {
                     <section>
                         <h2 className="mb-3 text-xl font-semibold">Amenities</h2>
                         {studio.amenities.length === 0 ? (
-                            <p className="text-muted-foreground">The host hasn&apos;t listed any amenities yet.</p>
+                            <p className="text-muted-foreground">
+                                The host hasn&apos;t listed any amenities yet.
+                            </p>
                         ) : (
                             <ul className="grid gap-3 sm:grid-cols-2">
                                 {studio.amenities.map((a) => (
@@ -170,7 +176,9 @@ export default function StudioDetailsPage() {
                     <section>
                         <h2 className="mb-3 text-xl font-semibold">Reviews</h2>
                         {reviews.length === 0 ? (
-                            <p className="text-muted-foreground">No reviews yet. Be the first to book and share your experience.</p>
+                            <p className="text-muted-foreground">
+                                No reviews yet. Be the first to book and share your experience.
+                            </p>
                         ) : (
                             <div className="space-y-4">
                                 {reviews.map((r, i) => (
@@ -214,12 +222,14 @@ export default function StudioDetailsPage() {
                                 <span className="font-medium text-foreground">${studio.securityDeposit}</span>
                             </li>
                             <li className="flex justify-between">
-                                <span className="flex items-center gap-1"><Users className="h-4 w-4" /> Capacity</span>
+                                <span className="flex items-center gap-1">
+                                    <Users className="h-4 w-4" /> Capacity
+                                </span>
                                 <span className="font-medium text-foreground">{studio.maxCapacity} people</span>
                             </li>
                         </ul>
-                        <Button size="lg" className="mt-6 w-full" onClick={handleBook}>
-                            Book Workspace Now
+                        <Button size="lg" className="mt-6 w-full" onClick={handleBook} disabled={isOwner}>
+                            {isOwner ? "This is your studio" : "Book Workspace Now"}
                         </Button>
                         <p className="mt-3 text-center text-xs text-muted-foreground">
                             Your request is saved as Pending until it is confirmed.
@@ -245,6 +255,23 @@ export default function StudioDetailsPage() {
                     </div>
                 </aside>
             </div>
+
+            {session && (
+                <BookingModal
+                    studio={studio}
+                    user={{ name: session.user.name, email: session.user.email }}
+                    open={bookingOpen}
+                    onOpenChange={setBookingOpen}
+                />
+            )}
         </div>
+    );
+}
+
+export default function StudioDetailsPage() {
+    return (
+        <Suspense fallback={<PageLoader />}>
+            <StudioDetails />
+        </Suspense>
     );
 }
