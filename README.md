@@ -1,36 +1,83 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# StudioSpace
 
-## Getting Started
+A peer-to-peer marketplace where creators find, book and host photo studios, film stages, podcast lounges, music suites and art workshops.
 
-First, run the development server:
+**Live site:** REPLACE_WITH_LIVE_URL
+**Server repository:** REPLACE_WITH_SERVER_REPO_URL
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Features
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- **Studio discovery:** browse every studio, search by name or location, filter by category and sort by newest, rating or price. Category cards on the home page open `/studios` with the filter already applied.
+- **Rich studio pages:** image gallery carousel, specifications, amenities, host details and guest reviews.
+- **Booking system:** pick a date and hours, see the live price, and send a request that is saved as Pending. Guests can track and cancel their pending bookings in My Bookings.
+- **Double-booking prevention:** the server rejects any request that overlaps an already Confirmed booking, with a clear message naming the blocked time.
+- **Host dashboard:** hosts see stats and earnings, then confirm, decline, complete or cancel booking requests for their studios.
+- **Full studio management:** add, update and delete listings with image upload to imgbb, ownership checks and confirmation modals.
+- **Secure authentication:** email and password with validation, Google sign-in, private routes that survive a page reload, and JWT stored in HTTPOnly cookies.
+- **Polished experience:** light and dark theme toggle, branded loaders and skeletons, empty states, toast notifications on every action, a custom 404 page and a fully responsive layout.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Tech Stack
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Layer | Technology |
+|---|---|
+| Frontend | Next.js (App Router), React, TypeScript, Tailwind CSS, shadcn/ui, Swiper |
+| Authentication | Better Auth (MongoDB adapter), JWT in HTTPOnly cookies |
+| Backend | Express.js, TypeScript, MongoDB |
+| Image hosting | imgbb |
+| Notifications | Sonner |
+| Deployment | REPLACE (for example Vercel for the client and Render for the server) |
 
-## Learn More
+## Examiner Test Credentials
 
-To learn more about Next.js, take a look at the following resources:
+| Role | Email | Password |
+|---|---|---|
+| Host (owns studios and receives booking requests) | REPLACE_HOST_EMAIL | REPLACE_HOST_PASSWORD |
+| Guest (books studios) | REPLACE_GUEST_EMAIL | REPLACE_GUEST_PASSWORD |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Suggested way to test: log in as the guest, book a studio owned by the host, then log in as the host and confirm the request from the Dashboard. Try booking an overlapping time slot to see the double-booking check.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Run Locally
 
-## Deploy on Vercel
+**Prerequisites:** Node.js 20 or newer, a MongoDB Atlas database, and the server repository running.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1. Clone and install the client.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+   ```bash
+   git clone REPLACE_WITH_CLIENT_REPO_URL
+   cd studiospace-client
+   npm install
+   ```
+
+2. Create `.env.local` in the project root.
+
+   ```
+   API_URL=http://localhost:5000
+   NEXT_PUBLIC_IMGBB_KEY=your_imgbb_api_key
+   ```
+
+3. Set up the server (see the server README) and start it on port 5000.
+
+4. Start the client.
+
+   ```bash
+   npm run dev
+   ```
+
+5. Open `http://localhost:3000`.
+
+## Environment Variables
+
+| Variable | Purpose |
+|---|---|
+| `API_URL` | Address of the Express server. Next.js forwards `/api/*` requests to it. |
+| `NEXT_PUBLIC_IMGBB_KEY` | imgbb API key used for studio image uploads. |
+
+## How the Client Talks to the Server
+
+Next.js rewrites every `/api/*` request to the Express server, so the browser only ever talks to one origin. That keeps the session cookie and the JWT cookie on the site's own domain and lets `proxy.ts` protect private routes before the page loads.
+
+## Challenges Completed
+
+- **JWT security:** protected server routes (create, update and delete studios, and all booking routes) read a JWT from an HTTPOnly cookie and answer 401 when it is missing or invalid, and 403 when a user touches a studio that is not theirs.
+- **Double-booking prevention:** overlapping Confirmed bookings are rejected with a clear error message.
+- **Theme customization:** light and dark mode switch the entire site.
