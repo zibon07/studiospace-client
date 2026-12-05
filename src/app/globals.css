@@ -160,3 +160,16 @@ html {
 .hero-progress {
   animation: progress 5s linear forwards;
 }
+
+
+@keyframes clap {
+  0%, 60%, 100% { transform: rotate(-16deg); }
+  72% { transform: rotate(0deg); }
+}
+.clapstick {
+  transform-origin: 60px 93px;
+  animation: clap 3s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .clapstick { animation: none; }
+}
