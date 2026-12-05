@@ -1,5 +1,6 @@
 import Hero from "@/components/home/Hero";
 import Categories from "@/components/home/Categories";
+import FeaturedStudios from "@/components/home/FeaturedStudios";
 import HowItWorks from "@/components/home/HowItWorks";
 import HostGuarantee from "@/components/home/HostGuarantee";
 import About from "@/components/home/About";
@@ -9,7 +10,7 @@ export default function Home() {
     <>
       <Hero />
       <Categories />
-      {/* Featured Studios goes here once the API is ready */}
+      <FeaturedStudios />
       <HowItWorks />
       <HostGuarantee />
       <About />
