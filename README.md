@@ -2,8 +2,8 @@
 
 A peer-to-peer marketplace where creators find, book and host photo studios, film stages, podcast lounges, music suites and art workshops.
 
-**Live site:** REPLACE_WITH_LIVE_URL
-**Server repository:** REPLACE_WITH_SERVER_REPO_URL
+**Live site:** (https://studiospace-client-pearl-nine.vercel.app/)
+**Server repository:** (https://github.com/zibon07/studiospace-server.git)
 
 ## Features
 
