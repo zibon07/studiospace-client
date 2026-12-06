@@ -1,5 +1,5 @@
 import type { NextConfig } from "next";
-
+console.log("API_URL at build time:", process.env.API_URL);
 const nextConfig: NextConfig = {
   /* config options here */
   async rewrites() {
